@@ -1,0 +1,488 @@
+{
+  "info": {
+    "name": "WorkBox Backend",
+    "_postman_id": "c1c6f2b1-0000-4000-b000-collection-workbox",
+    "description": "Coleção completa para testar o backend WorkBox. Inclui autenticação, usuários, empresas, produtos, categorias, departamentos, cargos, movimentações, notas fiscais, relatórios, tickets, logs e dashboard.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "rootUrl", "value": "http://localhost:3001" },
+    { "key": "token", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{rootUrl}}/health", "host": ["{{rootUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@workbox.com\",\n  \"senha\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.success && json.data) {",
+                  "  pm.collectionVariables.set('token', json.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+                  "}",
+                  "pm.test('Login retornou tokens', function () {",
+                  "  pm.expect(pm.collectionVariables.get('token')).to.exist;",
+                  "  pm.expect(pm.collectionVariables.get('refreshToken')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.success && json.data && json.data.accessToken) {",
+                  "  pm.collectionVariables.set('token', json.data.accessToken);",
+                  "}",
+                  "pm.test('Refresh atualizou accessToken', function () {",
+                  "  pm.expect(pm.collectionVariables.get('token')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "GET /dashboard/stats",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["dashboard", "stats"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuários",
+      "item": [
+        { "name": "GET /usuarios", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/usuarios", "host": ["{{baseUrl}}"], "path": ["usuarios"] } } },
+        { "name": "GET /usuarios/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/usuarios/1", "host": ["{{baseUrl}}"], "path": ["usuarios", "1"] } } },
+        {
+          "name": "POST /usuarios",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Usuário Teste\",\n  \"email\": \"usuario.teste@workbox.com\",\n  \"senha_usuario\": \"senhaSegura123\",\n  \"telefone\": \"(11) 99999-0000\",\n  \"id_permissao\": 3,\n  \"id_cargo\": null,\n  \"status_ativo\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/usuarios", "host": ["{{baseUrl}}"], "path": ["usuarios"] }
+          }
+        },
+        {
+          "name": "PUT /usuarios/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Usuário Atualizado\",\n  \"telefone\": \"(11) 98888-7777\",\n  \"status_ativo\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/usuarios/1", "host": ["{{baseUrl}}"], "path": ["usuarios", "1"] }
+          }
+        },
+        {
+          "name": "DELETE /usuarios/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/usuarios/1", "host": ["{{baseUrl}}"], "path": ["usuarios", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empresas",
+      "item": [
+        { "name": "GET /empresas", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/empresas", "host": ["{{baseUrl}}"], "path": ["empresas"] } } },
+        { "name": "GET /empresas/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/empresas/1", "host": ["{{baseUrl}}"], "path": ["empresas", "1"] } } },
+        {
+          "name": "POST /empresas",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome_empresa\": \"Empresa Teste LTDA\",\n  \"cnpj\": \"12.345.678/0001-99\",\n  \"email_empresarial\": \"contato@empresa.com\",\n  \"telefone\": \"(11) 4000-5000\",\n  \"cep\": \"01000-000\",\n  \"estado\": \"SP\",\n  \"cidade\": \"São Paulo\",\n  \"bairro\": \"Centro\",\n  \"endereco\": \"Rua X\",\n  \"numero\": \"123\",\n  \"complemento\": \"Sala 45\",\n  \"referencia\": \"Próx. Praça Y\"\n}" },
+            "url": { "raw": "{{baseUrl}}/empresas", "host": ["{{baseUrl}}"], "path": ["empresas"] }
+          }
+        },
+        {
+          "name": "PUT /empresas/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"telefone\": \"(11) 4000-6000\",\n  \"email_empresarial\": \"novoemail@empresa.com\"\n}" },
+            "url": { "raw": "{{baseUrl}}/empresas/1", "host": ["{{baseUrl}}"], "path": ["empresas", "1"] }
+          }
+        },
+        {
+          "name": "DELETE /empresas/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/empresas/1", "host": ["{{baseUrl}}"], "path": ["empresas", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categorias",
+      "item": [
+        { "name": "GET /categorias", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/categorias", "host": ["{{baseUrl}}"], "path": ["categorias"] } } },
+        { "name": "GET /categorias/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/categorias/1", "host": ["{{baseUrl}}"], "path": ["categorias", "1"] } } },
+        {
+          "name": "POST /categorias",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome_categoria\": \"Informática\",\n  \"descricao\": \"Itens de TI\",\n  \"tipo_categoria\": \"consumo\",\n  \"vida_util_meses\": 24,\n  \"taxa_depreciacao\": 10.5,\n  \"status_ativo\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/categorias", "host": ["{{baseUrl}}"], "path": ["categorias"] }
+          }
+        },
+        {
+          "name": "PUT /categorias/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"descricao\": \"Periféricos e acessórios\"\n}" },
+            "url": { "raw": "{{baseUrl}}/categorias/1", "host": ["{{baseUrl}}"], "path": ["categorias", "1"] }
+          }
+        },
+        {
+          "name": "DELETE /categorias/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/categorias/1", "host": ["{{baseUrl}}"], "path": ["categorias", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Departamentos",
+      "item": [
+        { "name": "GET /departamentos", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/departamentos", "host": ["{{baseUrl}}"], "path": ["departamentos"] } } },
+        {
+          "name": "POST /departamentos",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome_departamento\": \"Suporte\",\n  \"descricao\": \"Atendimento interno\",\n  \"responsavel\": \"João Silva\",\n  \"telefone\": \"(11) 3333-4444\",\n  \"email\": \"suporte@empresa.com\",\n  \"status_ativo\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/departamentos", "host": ["{{baseUrl}}"], "path": ["departamentos"] }
+          }
+        },
+        {
+          "name": "PUT /departamentos/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"descricao\": \"Atendimento e helpdesk\"\n}" },
+            "url": { "raw": "{{baseUrl}}/departamentos/1", "host": ["{{baseUrl}}"], "path": ["departamentos", "1"] }
+          }
+        },
+        {
+          "name": "DELETE /departamentos/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/departamentos/1", "host": ["{{baseUrl}}"], "path": ["departamentos", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cargos",
+      "item": [
+        { "name": "GET /cargos", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/cargos", "host": ["{{baseUrl}}"], "path": ["cargos"] } } },
+        {
+          "name": "POST /cargos",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"id_departamento\": 1,\n  \"nome_cargo\": \"Analista de Suporte\",\n  \"descricao\": \"Responsável por suporte N1/N2\",\n  \"nivel_hierarquico\": 3,\n  \"status_ativo\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/cargos", "host": ["{{baseUrl}}"], "path": ["cargos"] }
+          }
+        },
+        {
+          "name": "PUT /cargos/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"descricao\": \"Suporte N1/N2 com plantões\"\n}" },
+            "url": { "raw": "{{baseUrl}}/cargos/1", "host": ["{{baseUrl}}"], "path": ["cargos", "1"] }
+          }
+        },
+        { "name": "DELETE /cargos/:id", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/cargos/1", "host": ["{{baseUrl}}"], "path": ["cargos", "1"] } } }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        { "name": "GET /produtos", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/produtos", "host": ["{{baseUrl}}"], "path": ["produtos"] } } },
+        { "name": "GET /produtos/alertas", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/produtos/alertas", "host": ["{{baseUrl}}"], "path": ["produtos", "alertas"] } } },
+        { "name": "GET /produtos/categoria/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/produtos/categoria/1", "host": ["{{baseUrl}}"], "path": ["produtos", "categoria", "1"] } } },
+        { "name": "GET /produtos/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/produtos/1", "host": ["{{baseUrl}}"], "path": ["produtos", "1"] } } },
+        {
+          "name": "POST /produtos",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"PRD-001\",\n  \"descricao\": \"Mouse óptico USB\",\n  \"id_categoria\": 1,\n  \"quantidade_estoque\": 50,\n  \"estoque_minimo\": 10,\n  \"estoque_maximo\": 200,\n  \"valor\": 49.9,\n  \"observacoes\": \"Garantia 12 meses\",\n  \"status_ativo\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/produtos", "host": ["{{baseUrl}}"], "path": ["produtos"] }
+          }
+        },
+        {
+          "name": "PUT /produtos/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"quantidade_estoque\": 75,\n  \"estoque_minimo\": 12\n}" },
+            "url": { "raw": "{{baseUrl}}/produtos/1", "host": ["{{baseUrl}}"], "path": ["produtos", "1"] }
+          }
+        },
+        {
+          "name": "DELETE /produtos/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/produtos/1", "host": ["{{baseUrl}}"], "path": ["produtos", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movimentações",
+      "item": [
+        { "name": "GET /movimentacoes", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/movimentacoes", "host": ["{{baseUrl}}"], "path": ["movimentacoes"] } } },
+        { "name": "GET /movimentacoes/produto/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/movimentacoes/produto/1", "host": ["{{baseUrl}}"], "path": ["movimentacoes", "produto", "1"] } } },
+        { "name": "GET /movimentacoes/usuario/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/movimentacoes/usuario/1", "host": ["{{baseUrl}}"], "path": ["movimentacoes", "usuario", "1"] } } },
+        {
+          "name": "POST /movimentacoes",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"id_produto\": 1,\n  \"id_departamento\": 1,\n  \"tipo_mov\": \"Entrada\",\n  \"quantidade\": 5,\n  \"motivo\": \"Reposição de estoque\",\n  \"observacoes\": \"Compra via fornecedor XPTO\"\n}" },
+            "url": { "raw": "{{baseUrl}}/movimentacoes", "host": ["{{baseUrl}}"], "path": ["movimentacoes"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notas Fiscais",
+      "item": [
+        { "name": "GET /notas", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/notas", "host": ["{{baseUrl}}"], "path": ["notas"] } } },
+        { "name": "GET /notas/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/notas/1", "host": ["{{baseUrl}}"], "path": ["notas", "1"] } } },
+        { "name": "GET /notas/:id/xml", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/notas/1/xml", "host": ["{{baseUrl}}"], "path": ["notas", "1", "xml"] } } },
+        {
+          "name": "POST /notas/upload",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "xml", "type": "file", "src": "C:/caminho/para/nota.xml" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/notas/upload", "host": ["{{baseUrl}}"], "path": ["notas", "upload"] }
+          }
+        },
+        {
+          "name": "PUT /notas/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"observacoes\": \"NF-e ajustada manualmente\"\n}" },
+            "url": { "raw": "{{baseUrl}}/notas/1", "host": ["{{baseUrl}}"], "path": ["notas", "1"] }
+          }
+        },
+        { "name": "DELETE /notas/:id", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/notas/1", "host": ["{{baseUrl}}"], "path": ["notas", "1"] } } }
+      ]
+    },
+    {
+      "name": "Relatórios",
+      "item": [
+        { "name": "GET /relatorios", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/relatorios", "host": ["{{baseUrl}}"], "path": ["relatorios"] } } },
+        {
+          "name": "POST /relatorios/gerar (inventory)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"inventory\",\n  \"filters\": {\n    \"id_categoria\": 1,\n    \"status_ativo\": true\n  }\n}" },
+            "url": { "raw": "{{baseUrl}}/relatorios/gerar", "host": ["{{baseUrl}}"], "path": ["relatorios", "gerar"] }
+          }
+        },
+        {
+          "name": "POST /relatorios/gerar (fiscal)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"fiscal\",\n  \"filters\": {\n    \"tipo_nf\": \"entrada\"\n  }\n}" },
+            "url": { "raw": "{{baseUrl}}/relatorios/gerar", "host": ["{{baseUrl}}"], "path": ["relatorios", "gerar"] }
+          }
+        },
+        {
+          "name": "POST /relatorios/gerar (users)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"users\",\n  \"filters\": {\n    \"status_ativo\": true\n  }\n}" },
+            "url": { "raw": "{{baseUrl}}/relatorios/gerar", "host": ["{{baseUrl}}"], "path": ["relatorios", "gerar"] }
+          }
+        },
+        {
+          "name": "POST /relatorios/gerar (movements)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"movements\",\n  \"filters\": {\n    \"tipo_mov\": \"Saida\"\n  }\n}" },
+            "url": { "raw": "{{baseUrl}}/relatorios/gerar", "host": ["{{baseUrl}}"], "path": ["relatorios", "gerar"] }
+          }
+        },
+        { "name": "GET /relatorios/:id/download", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/relatorios/1/download", "host": ["{{baseUrl}}"], "path": ["relatorios", "1", "download"] } } }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        { "name": "GET /tickets", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/tickets", "host": ["{{baseUrl}}"], "path": ["tickets"] } } },
+        { "name": "GET /tickets/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/tickets/1", "host": ["{{baseUrl}}"], "path": ["tickets", "1"] } } },
+        {
+          "name": "POST /tickets",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Solicitação de mouse\",\n  \"descricao\": \"Preciso de um novo mouse\",\n  \"prioridade\": \"média\",\n  \"tipo_ticket\": \"estoque\",\n  \"id_produto\": 1,\n  \"id_categoria_produto\": 1,\n  \"id_setor_solicitante\": 1,\n  \"quantidade\": 1,\n  \"data_limite\": \"2025-12-31\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/tickets", "host": ["{{baseUrl}}"], "path": ["tickets"] }
+          }
+        },
+        {
+          "name": "PUT /tickets/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"descricao\": \"Atualizando detalhes da solicitação\",\n  \"prioridade\": \"alta\"\n}" },
+            "url": { "raw": "{{baseUrl}}/tickets/1", "host": ["{{baseUrl}}"], "path": ["tickets", "1"] }
+          }
+        },
+        {
+          "name": "PUT /tickets/:id/aprovar",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"observacoes\": \"Aprovado e movimentação de saída registrada\"\n}" },
+            "url": { "raw": "{{baseUrl}}/tickets/1/aprovar", "host": ["{{baseUrl}}"], "path": ["tickets", "1", "aprovar"] }
+          }
+        },
+        {
+          "name": "PUT /tickets/:id/rejeitar",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"observacoes\": \"Justificativa da rejeição\"\n}" },
+            "url": { "raw": "{{baseUrl}}/tickets/1/rejeitar", "host": ["{{baseUrl}}"], "path": ["tickets", "1", "rejeitar"] }
+          }
+        },
+        { "name": "DELETE /tickets/:id", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/tickets/1", "host": ["{{baseUrl}}"], "path": ["tickets", "1"] } } }
+      ]
+    },
+    {
+      "name": "Logs",
+      "item": [
+        { "name": "GET /logs", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/logs", "host": ["{{baseUrl}}"], "path": ["logs"] } } },
+        { "name": "GET /logs/usuario/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/logs/usuario/1", "host": ["{{baseUrl}}"], "path": ["logs", "usuario", "1"] } } },
+        { "name": "GET /logs/modulo/:modulo", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/logs/modulo/estoque", "host": ["{{baseUrl}}"], "path": ["logs", "modulo", "estoque"] } } }
+      ]
+    },
+    {
+      "name": "Permissões",
+      "item": [
+        { "name": "GET /permissoes", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/permissoes", "host": ["{{baseUrl}}"], "path": ["permissoes"] } } },
+        { "name": "GET /permissoes/:id", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/permissoes/1", "host": ["{{baseUrl}}"], "path": ["permissoes", "1"] } } },
+        {
+          "name": "POST /permissoes",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome_permissao\": \"Gerente\",\n  \"descricao\": \"Acesso gerencial\",\n  \"nivel_acesso\": 2,\n  \"pode_gerenciar_usuarios\": true,\n  \"pode_gerenciar_empresas\": false,\n  \"pode_gerenciar_patrimonio\": false,\n  \"pode_gerenciar_estoque\": true,\n  \"pode_gerenciar_fiscal\": false,\n  \"pode_gerar_relatorios\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/permissoes", "host": ["{{baseUrl}}"], "path": ["permissoes"] }
+          }
+        },
+        {
+          "name": "PUT /permissoes/:id",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"pode_gerar_relatorios\": false\n}" },
+            "url": { "raw": "{{baseUrl}}/permissoes/1", "host": ["{{baseUrl}}"], "path": ["permissoes", "1"] }
+          }
+        }
+      ]
+    }
+  ]
+}

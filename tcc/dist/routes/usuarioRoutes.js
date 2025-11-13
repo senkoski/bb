@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const usuarioController_1 = require("../controllers/usuarioController");
+const authMiddleware_1 = require("../middleware/authMiddleware");
+const permissionMiddleware_1 = require("../middleware/permissionMiddleware");
+const auditMiddleware_1 = require("../middleware/auditMiddleware");
+const router = (0, express_1.Router)();
+router.get('/', authMiddleware_1.authenticateToken, usuarioController_1.getAll);
+router.get('/:id', authMiddleware_1.authenticateToken, usuarioController_1.getById);
+router.post('/', authMiddleware_1.authenticateToken, (0, permissionMiddleware_1.requireRole)('admin', 'manager'), (0, auditMiddleware_1.auditLog)('usuarios', 'create'), usuarioController_1.create);
+router.put('/:id', authMiddleware_1.authenticateToken, (0, permissionMiddleware_1.requireRole)('admin', 'manager'), permissionMiddleware_1.preventSelfRoleChange, (0, auditMiddleware_1.auditLog)('usuarios', 'update'), usuarioController_1.update);
+router.delete('/:id', authMiddleware_1.authenticateToken, (0, permissionMiddleware_1.requireRole)('admin'), (0, auditMiddleware_1.auditLog)('usuarios', 'delete'), usuarioController_1.remove);
+exports.default = router;
